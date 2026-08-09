@@ -1,593 +1,1337 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BTCL Wifi Hotspot</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    
-    <style>
-        :root {
-            --bg-dark: #00332c;
-            --bg-light: #f4f6f6;
-            --primary-yellow: #ffe100;
-            --text-dark: #333333;
-            --text-muted: #666666;
-            --card-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
-            --transition-speed: 0.4s;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WZaaS Quote Builder — Wi-Fi Zone as a Service</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0F1F35;
+    --ink-soft:#3B4A63;
+    --muted:#64748B;
+    --line:#E1E7EF;
+    --paper:#F5F7FA;
+    --card:#FFFFFF;
+    --teal:#0F9D8F;
+    --teal-deep:#0B7A6F;
+    --teal-tint:#E4F5F2;
+    --amber:#D98B2C;
+    --amber-tint:#FBF0E0;
+    --danger:#C4432E;
+    --radius:10px;
+    --shadow:0 1px 2px rgba(15,31,53,0.06), 0 8px 24px -12px rgba(15,31,53,0.12);
+    --font-display:'Space Grotesk', sans-serif;
+    --font-body:'Inter', sans-serif;
+    --font-mono:'JetBrains Mono', monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--font-body);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--teal-deep);}
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Inter', sans-serif;
-        }
+  /* ---------- Top bar ---------- */
+  .topbar{
+    background:var(--ink);
+    color:#fff;
+    padding:18px 32px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .brand-mark{
+    width:34px;height:34px;
+    border-radius:8px;
+    background:linear-gradient(135deg, var(--teal) 0%, var(--teal-deep) 100%);
+    display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;
+  }
+  .brand-mark svg{width:18px;height:18px;}
+  .brand-text{display:flex;flex-direction:column;line-height:1.15;}
+  .brand-text strong{
+    font-family:var(--font-display);
+    font-size:17px;
+    letter-spacing:0.01em;
+  }
+  .brand-text span{
+    font-size:11.5px;
+    color:#A9B6CC;
+    letter-spacing:0.03em;
+  }
+  .topbar-sub{
+    font-size:12.5px;
+    color:#9FB0C7;
+    text-align:right;
+  }
 
-        body {
-            background-color: #e0e5e5;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            overflow-x: hidden;
-        }
+  /* ---------- Layout ---------- */
+  .shell{max-width:1220px;margin:0 auto;padding:32px 24px 80px;}
+  .hero{margin-bottom:28px;}
+  .hero h1{
+    font-family:var(--font-display);
+    font-size:28px;
+    margin:0 0 6px;
+    letter-spacing:-0.01em;
+  }
+  .hero p{margin:0;color:var(--muted);font-size:14.5px;max-width:640px;}
 
-        /* Mobile View Enforcer */
-        .app-container {
-            width: 100%;
-            max-width: 412px;
-            height: 100vh;
-            max-height: 892px;
-            background-color: var(--bg-light);
-            position: relative;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
-            overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-        }
+  .layout{
+    display:grid;
+    grid-template-columns:1fr 380px;
+    gap:24px;
+    align-items:start;
+  }
+  @media (max-width:980px){
+    .layout{grid-template-columns:1fr;}
+  }
 
-        /* Screen States */
-        .screen {
-            display: none;
-            flex-direction: column;
-            width: 100%;
-            height: 100%;
-            animation: fadeIn var(--transition-speed) ease-in-out forwards;
-        }
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:24px;
+    margin-bottom:20px;
+  }
+  .card h2{
+    font-family:var(--font-display);
+    font-size:15.5px;
+    margin:0 0 4px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .card .eyebrow{
+    font-size:11px;
+    font-weight:600;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--teal-deep);
+    margin:0 0 4px;
+  }
+  .card-desc{font-size:13px;color:var(--muted);margin:0 0 18px;}
 
-        .screen.active {
-            display: flex;
-        }
+  .step-index{
+    width:22px;height:22px;
+    border-radius:50%;
+    background:var(--ink);
+    color:#fff;
+    font-family:var(--font-mono);
+    font-size:11px;
+    display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;
+  }
 
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
+  /* ---------- Form controls ---------- */
+  .field{margin-bottom:16px;}
+  .field:last-child{margin-bottom:0;}
+  .field label{
+    display:block;
+    font-size:12.5px;
+    font-weight:600;
+    color:var(--ink-soft);
+    margin-bottom:6px;
+  }
+  .field .hint{font-size:11.5px;color:var(--muted);font-weight:400;margin-left:6px;}
+  input[type=text],input[type=number],input[type=email],input[type=tel],select,textarea{
+    width:100%;
+    padding:10px 12px;
+    border:1px solid var(--line);
+    border-radius:7px;
+    font-family:var(--font-body);
+    font-size:13.5px;
+    color:var(--ink);
+    background:#fff;
+    transition:border-color .15s, box-shadow .15s;
+  }
+  input:focus,select:focus,textarea:focus{
+    outline:none;
+    border-color:var(--teal);
+    box-shadow:0 0 0 3px var(--teal-tint);
+  }
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+  @media (max-width:560px){.row2,.row3{grid-template-columns:1fr;}}
 
-        /* Navigation Bar */
-        .navbar {
-            background-color: var(--bg-dark);
-            color: white;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 15px 20px;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-        }
+  /* brand pill choices */
+  .pill-group{display:flex;flex-wrap:wrap;gap:8px;}
+  .pill{
+    border:1px solid var(--line);
+    background:#fff;
+    border-radius:999px;
+    padding:8px 14px;
+    font-size:12.5px;
+    font-weight:600;
+    color:var(--ink-soft);
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    transition:all .15s;
+  }
+  .pill:hover{border-color:var(--teal);}
+  .pill.active{
+    background:var(--ink);
+    border-color:var(--ink);
+    color:#fff;
+  }
+  .pill .price{font-family:var(--font-mono);font-size:11px;opacity:.75;}
 
-        .nav-left {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
+  /* segmented control for contract term */
+  .segmented{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;}
+  .segmented button{
+    flex:1;
+    border:none;
+    background:#fff;
+    padding:11px 6px;
+    font-family:var(--font-body);
+    font-size:13px;
+    font-weight:600;
+    color:var(--ink-soft);
+    cursor:pointer;
+    border-right:1px solid var(--line);
+  }
+  .segmented button:last-child{border-right:none;}
+  .segmented button.active{background:var(--teal);color:#fff;}
 
-        .nav-logo {
-            width: 32px;
-            height: 32px;
-            object-fit: contain;
-        }
+  /* ---------- Signal / coverage signature widget ---------- */
+  .coverage-widget{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    background:var(--teal-tint);
+    border:1px solid #CFEBE6;
+    border-radius:9px;
+    padding:14px 16px;
+    margin-top:18px;
+  }
+  .signal-bars{display:flex;align-items:flex-end;gap:3px;height:30px;flex-shrink:0;}
+  .signal-bars span{
+    width:6px;
+    background:#B9DEDA;
+    border-radius:2px;
+    transition:background .3s, height .3s;
+  }
+  .signal-bars span:nth-child(1){height:8px;}
+  .signal-bars span:nth-child(2){height:14px;}
+  .signal-bars span:nth-child(3){height:20px;}
+  .signal-bars span:nth-child(4){height:26px;}
+  .signal-bars span:nth-child(5){height:32px;}
+  .signal-bars span.on{background:var(--teal-deep);}
+  .coverage-text{font-size:12.5px;color:var(--ink-soft);}
+  .coverage-text strong{display:block;font-family:var(--font-display);font-size:14px;color:var(--ink);}
 
-        .nav-title {
-            font-size: 1.1rem;
-            font-weight: 600;
-        }
+  /* ---------- Summary panel ---------- */
+  .summary-panel{position:sticky;top:20px;}
+  .summary-card{
+    background:var(--ink);
+    color:#fff;
+    border-radius:var(--radius);
+    padding:22px;
+    box-shadow:var(--shadow);
+  }
+  .summary-card h2{
+    font-family:var(--font-display);
+    font-size:13.5px;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    color:#9FB0C7;
+    margin:0 0 16px;
+    font-weight:600;
+  }
+  .summary-line{
+    display:flex;
+    justify-content:space-between;
+    font-size:13px;
+    padding:7px 0;
+    border-bottom:1px dashed rgba(255,255,255,0.12);
+  }
+  .summary-line .label{color:#B7C3D6;}
+  .summary-line .val{font-family:var(--font-mono);}
+  .summary-total{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    margin-top:14px;
+    padding-top:14px;
+    border-top:1px solid rgba(255,255,255,0.18);
+  }
+  .summary-total .label{font-size:12.5px;color:#9FB0C7;}
+  .summary-total .val{
+    font-family:var(--font-mono);
+    font-size:20px;
+    font-weight:600;
+    color:#7FE0D0;
+  }
+  .summary-sub{font-size:11px;color:#7C8CA6;margin-top:2px;}
 
-        .hamburger {
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-            cursor: pointer;
-        }
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    border:none;
+    border-radius:8px;
+    padding:13px 18px;
+    font-family:var(--font-body);
+    font-weight:600;
+    font-size:14px;
+    cursor:pointer;
+    transition:transform .1s, background .15s, opacity .15s;
+    width:100%;
+  }
+  .btn:active{transform:translateY(1px);}
+  .btn-primary{background:var(--teal);color:#fff;margin-top:18px;}
+  .btn-primary:hover{background:var(--teal-deep);}
+  .btn-ghost{background:transparent;border:1px solid var(--line);color:var(--ink-soft);}
+  .btn-ghost:hover{border-color:var(--ink);color:var(--ink);}
+  .btn-secondary{background:#fff;color:var(--ink);border:1px solid var(--line);}
 
-        .hamburger span {
-            display: block;
-            width: 24px;
-            height: 3px;
-            background-color: white;
-            border-radius: 2px;
-        }
+  .discount-row{display:flex;gap:10px;align-items:center;margin-top:14px;}
+  .discount-row input{flex:1;}
+  .toggle-row{
+    display:flex;align-items:center;justify-content:space-between;
+    margin-top:12px;font-size:12.5px;color:#B7C3D6;
+  }
+  .switch{
+    position:relative;width:36px;height:20px;flex-shrink:0;
+  }
+  .switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;}
+  .switch .track{
+    position:absolute;inset:0;background:rgba(255,255,255,0.18);border-radius:999px;transition:background .15s;
+  }
+  .switch .thumb{
+    position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s;
+  }
+  .switch input:checked + .track{background:var(--teal);}
+  .switch input:checked ~ .thumb{transform:translateX(16px);}
 
-        /* Core UI Components */
-        .content {
-            padding: 24px 20px;
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-        }
+  .error-text{
+    font-size:12px;color:var(--danger);margin-top:8px;display:none;
+  }
+  .error-text.show{display:block;}
 
-        .hero-section {
-            text-align: center;
-            margin: 40px 0;
-        }
+  /* ---------- Invoice view ---------- */
+  #invoice-view{display:none;}
+  .invoice-toolbar{
+    display:flex;justify-content:space-between;align-items:center;
+    margin-bottom:20px;gap:12px;flex-wrap:wrap;
+  }
+  .invoice-toolbar .actions{display:flex;gap:10px;}
+  .invoice-toolbar .btn{width:auto;padding:10px 16px;font-size:13px;}
 
-        .hero-logo {
-            width: 100px;
-            height: 100px;
-            margin-bottom: 20px;
-            animation: pulse 2s infinite;
-        }
+  .invoice-sheet{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:44px;
+    position:relative;
+    overflow:hidden;
+  }
+  .invoice-watermark{
+    position:absolute;
+    top:-60px;right:-60px;
+    width:240px;height:240px;
+    border:2px dashed #E4EAF1;
+    border-radius:50%;
+    opacity:0.6;
+  }
+  .invoice-watermark::before{
+    content:'';
+    position:absolute;inset:30px;
+    border:2px dashed #E4EAF1;
+    border-radius:50%;
+  }
+  .inv-head{
+    display:flex;justify-content:space-between;align-items:flex-start;
+    padding-bottom:24px;border-bottom:2px solid var(--ink);margin-bottom:24px;
+    position:relative;z-index:1;
+  }
+  .inv-head .brand-text strong{color:var(--ink);}
+  .inv-head .brand{color:var(--ink);}
+  .inv-head .brand-text span{color:var(--muted);}
+  .inv-meta{text-align:right;}
+  .inv-meta h3{
+    font-family:var(--font-display);font-size:20px;margin:0 0 6px;letter-spacing:0.02em;
+  }
+  .inv-meta div{font-size:12.5px;color:var(--muted);}
+  .inv-meta .inv-no{font-family:var(--font-mono);color:var(--ink);font-weight:600;}
 
-        @keyframes pulse {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.05); }
-            100% { transform: scale(1); }
-        }
+  .inv-parties{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:28px;}
+  .inv-parties h4{
+    font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:var(--teal-deep);margin:0 0 8px;
+  }
+  .inv-parties p{margin:0;font-size:13.5px;color:var(--ink-soft);line-height:1.6;}
 
-        h1 {
-            color: var(--bg-dark);
-            font-size: 1.6rem;
-            font-weight: 700;
-            line-height: 1.3;
-            margin-bottom: 10px;
-        }
+  .inv-section-title{
+    font-family:var(--font-display);
+    font-size:13px;
+    text-transform:uppercase;
+    letter-spacing:0.04em;
+    color:var(--ink);
+    margin:28px 0 10px;
+    display:flex;align-items:center;gap:8px;
+  }
+  .inv-section-title .dot{width:7px;height:7px;border-radius:50%;background:var(--teal);}
 
-        p.subtitle {
-            color: var(--text-muted);
-            font-size: 0.95rem;
-        }
+  table.inv-table{width:100%;border-collapse:collapse;font-size:13px;}
+  table.inv-table th{
+    text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:0.04em;
+    color:var(--muted);font-weight:600;padding:8px 6px;border-bottom:1px solid var(--line);
+  }
+  table.inv-table td{padding:9px 6px;border-bottom:1px solid #EEF1F5;color:var(--ink-soft);}
+  table.inv-table td.num, table.inv-table th.num{text-align:right;font-family:var(--font-mono);}
+  table.inv-table tr.subtotal td{font-weight:600;color:var(--ink);border-top:1px solid var(--line);border-bottom:none;}
 
-        /* Buttons & Inputs */
-        .btn {
-            background-color: var(--bg-dark);
-            color: white;
-            border: none;
-            padding: 16px 20px;
-            border-radius: 12px;
-            font-size: 1rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            text-align: center;
-            display: block;
-            width: 100%;
-            margin-bottom: 16px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
-        }
+  .inv-totals{
+    margin-top:16px;margin-left:auto;width:320px;
+  }
+  .inv-totals .line{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;color:var(--ink-soft);}
+  .inv-totals .line.grand{
+    font-family:var(--font-display);font-size:16px;color:var(--ink);font-weight:700;
+    border-top:2px solid var(--ink);padding-top:10px;margin-top:6px;
+  }
+  .inv-totals .line .val{font-family:var(--font-mono);}
 
-        .btn:active {
-            transform: scale(0.98);
-        }
+  .inv-callout{
+    background:var(--amber-tint);border:1px solid #F0DCB8;border-radius:8px;
+    padding:14px 16px;margin-top:24px;font-size:12.5px;color:#7A5417;
+  }
+  .inv-terms{margin-top:26px;font-size:11.5px;color:var(--muted);line-height:1.7;}
+  .inv-terms strong{color:var(--ink-soft);}
+  .inv-foot{
+    margin-top:36px;padding-top:18px;border-top:1px solid var(--line);
+    display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);
+  }
 
-        .btn-primary {
-            background-color: var(--bg-dark);
-            color: white;
-        }
+  @media print{
+    .topbar,.invoice-toolbar,.no-print{display:none !important;}
+    body{background:#fff;}
+    .shell{padding:0;max-width:none;}
+    .invoice-sheet{border:none;box-shadow:none;padding:0;}
+  }
 
-        .btn-secondary {
-            background-color: var(--primary-yellow);
-            color: var(--bg-dark);
-        }
+  .ideas-note{
+    font-size:12px;color:var(--muted);margin-top:6px;
+  }
 
-        .input-group {
-            margin-bottom: 20px;
-        }
+  /* ---------- Admin ---------- */
+  .btn-admin-link{
+    background:rgba(255,255,255,0.08);
+    border:1px solid rgba(255,255,255,0.16);
+    color:#C4D0E2;
+    font-size:12px;
+    font-weight:600;
+    padding:7px 12px;
+    border-radius:7px;
+    cursor:pointer;
+    font-family:var(--font-body);
+    transition:background .15s, color .15s;
+  }
+  .btn-admin-link:hover{background:rgba(255,255,255,0.16);color:#fff;}
 
-        .input-group label {
-            display: block;
-            margin-bottom: 8px;
-            font-size: 0.9rem;
-            font-weight: 500;
-            color: var(--bg-dark);
-        }
+  #admin-view{display:none;}
+  .admin-lock{
+    max-width:360px;margin:64px auto;text-align:center;
+  }
+  .admin-lock .brand-mark{margin:0 auto 16px;}
+  .admin-lock h2{font-family:var(--font-display);font-size:19px;margin:0 0 6px;}
+  .admin-lock p{color:var(--muted);font-size:13px;margin:0 0 22px;}
+  #admin-pin-input{
+    width:180px;margin:0 auto;display:block;
+    text-align:center;font-family:var(--font-mono);
+    font-size:26px;letter-spacing:14px;padding:12px 0 12px 14px;
+  }
+  .admin-lock.shake{animation:shake .35s;}
+  @keyframes shake{
+    10%,90%{transform:translateX(-2px);}
+    20%,80%{transform:translateX(4px);}
+    30%,50%,70%{transform:translateX(-8px);}
+    40%,60%{transform:translateX(8px);}
+  }
 
-        .input-field {
-            width: 100%;
-            padding: 14px 16px;
-            border: 2px solid #ddd;
-            border-radius: 10px;
-            font-size: 1rem;
-            outline: none;
-            transition: border-color 0.3s;
-        }
+  .admin-header{
+    display:flex;justify-content:space-between;align-items:center;
+    margin-bottom:22px;flex-wrap:wrap;gap:12px;
+  }
+  .admin-header .actions{display:flex;gap:10px;}
+  .admin-header .btn{width:auto;padding:9px 14px;font-size:13px;}
 
-        .input-field:focus {
-            border-color: var(--bg-dark);
-        }
+  .admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+  @media (max-width:820px){.admin-grid{grid-template-columns:1fr;}}
 
-        /* Ad Layout */
-        .ad-container {
-            position: relative;
-            flex: 1;
-            background-color: #000;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .ad-banner {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        .timer-badge {
-            position: absolute;
-            top: 20px;
-            right: 20px;
-            background-color: rgba(0, 0, 0, 0.7);
-            color: white;
-            padding: 6px 14px;
-            border-radius: 20px;
-            font-size: 0.85rem;
-            font-weight: 600;
-            backdrop-filter: blur(5px);
-        }
-
-        /* Packages Layout (Match requested Mockup style) */
-        .section-title {
-            font-size: 1.1rem;
-            color: var(--text-dark);
-            font-weight: 600;
-            margin: 15px 0 12px 0;
-        }
-
-        .package-card {
-            background-color: var(--primary-yellow);
-            border-radius: 12px;
-            padding: 20px;
-            margin-bottom: 16px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: var(--card-shadow);
-            cursor: pointer;
-            transition: transform 0.2s;
-        }
-
-        .package-card:active {
-            transform: scale(0.98);
-        }
-
-        .package-info h3 {
-            font-size: 1.2rem;
-            color: var(--bg-dark);
-            font-weight: 700;
-        }
-
-        .package-action-btn {
-            background-color: var(--bg-dark);
-            color: white;
-            padding: 10px 20px;
-            border-radius: 8px;
-            font-weight: 600;
-            font-size: 0.95rem;
-        }
-
-        /* Subscription Dynamic Feed */
-        .subscription-box {
-            border: 1px solid #e1e4e4;
-            background: white;
-            border-radius: 12px;
-            padding: 15px;
-        }
-
-        .sub-card {
-            background-color: var(--bg-dark);
-            color: white;
-            padding: 16px;
-            border-radius: 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-top: 10px;
-        }
-
-        .sub-details h4 {
-            font-size: 1rem;
-            margin-bottom: 4px;
-        }
-
-        .sub-details p {
-            font-size: 0.8rem;
-            opacity: 0.7;
-        }
-
-        .sub-action-btn {
-            background-color: white;
-            color: var(--bg-dark);
-            border: none;
-            padding: 8px 16px;
-            border-radius: 6px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        .sub-action-btn.active-pkg {
-            background-color: var(--primary-yellow);
-        }
-
-        /* bKash Dummy UI Gate */
-        .bkash-container {
-            background-color: #e2136e;
-            color: white;
-            padding: 25px;
-            border-radius: 16px;
-            margin-top: 20px;
-            text-align: center;
-        }
-
-        .bkash-logo {
-            font-size: 1.8rem;
-            font-weight: 800;
-            margin-bottom: 15px;
-            letter-spacing: -1px;
-        }
-
-        .bkash-btn {
-            background-color: #b10f56;
-            color: white;
-            border: 1px solid rgba(255,255,255,0.3);
-            width: 100%;
-            padding: 14px;
-            border-radius: 8px;
-            font-weight: 600;
-            margin-top: 10px;
-            cursor: pointer;
-        }
-
-        /* Success screen configuration */
-        .success-state {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            height: 100%;
-            text-align: center;
-            padding: 40px;
-        }
-
-        .success-icon {
-            width: 80px;
-            height: 80px;
-            background: #2ec4b6;
-            color: white;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 2.5rem;
-            margin-bottom: 24px;
-            box-shadow: 0 8px 20px rgba(46, 196, 182, 0.3);
-        }
-    </style>
+  .cat-row{
+    display:flex;align-items:center;gap:8px;
+    padding:8px 0;border-bottom:1px solid #EEF1F5;
+  }
+  .cat-row:last-of-type{border-bottom:none;}
+  .cat-row input{padding:7px 9px;font-size:13px;}
+  .cat-row .cat-name{flex:1;}
+  .cat-row .cat-price{width:110px;flex-shrink:0;}
+  .cat-row .cat-years{width:90px;flex-shrink:0;}
+  .cat-del{
+    width:26px;height:26px;flex-shrink:0;border-radius:6px;border:1px solid var(--line);
+    background:#fff;color:var(--danger);cursor:pointer;font-size:15px;line-height:1;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .cat-del:hover{background:#FBEAE6;border-color:var(--danger);}
+  .cat-add{
+    display:flex;gap:8px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);
+  }
+  .cat-add input{padding:8px 10px;font-size:13px;}
+  .cat-add .cat-name{flex:1;}
+  .cat-add button{
+    flex-shrink:0;border:none;background:var(--teal);color:#fff;font-weight:600;
+    font-size:12.5px;border-radius:7px;padding:0 14px;cursor:pointer;
+  }
+  .cat-add button:hover{background:var(--teal-deep);}
+  .cat-empty{font-size:12.5px;color:var(--muted);padding:10px 0;}
+  .admin-note{
+    font-size:12px;color:var(--muted);margin-top:4px;
+  }
+</style>
 </head>
 <body>
 
-    <div class="app-container">
+<div class="topbar no-print">
+  <div class="brand">
+    <div class="brand-mark">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M4 10C8.5 5 15.5 5 20 10" stroke="white" stroke-width="2" stroke-linecap="round"/>
+        <path d="M7.5 13.5C10.5 10.5 13.5 10.5 16.5 13.5" stroke="white" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="12" cy="18" r="1.6" fill="white"/>
+      </svg>
+    </div>
+    <div class="brand-text">
+      <strong>WZaaS Quote Builder</strong>
+      <span>Wi-Fi Zone as a Service — Managed Deployment</span>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:18px;">
+    <div class="topbar-sub">Corporate sales configurator · rates in BDT (৳)</div>
+    <button class="btn-admin-link" id="btn-admin-open" type="button">⚙ Admin</button>
+  </div>
+</div>
 
-        <div id="screen-welcome" class="screen active">
-            <div class="content" style="justify-content: center;">
-                <div class="hero-section">
-                    <svg class="hero-logo" viewBox="0 0 326 376">
-                        <polygon points="163,0 326,94 326,282 163,376 0,282 0,94" fill="#00332c"/>
-                        <path d="M65 145 L163 88 L261 145 L261 175 L163 118 L65 175 Z" fill="#ffe100"/>
-                        <path d="M65 200 L163 143 L261 200 L261 230 L163 173 L65 230 Z" fill="#ffe100"/>
-                        <path d="M65 255 L163 198 L261 255 L261 285 L163 228 L65 285 Z" fill="#ffe100"/>
-                        <polygon points="163,260 188,285 163,310 138,285" fill="#ffe100"/>
-                    </svg>
-                    <h1>Welcome to<br>BTCL Wifi Hotspot Zone</h1>
-                    <p class="subtitle">Select your preference to look for internet access</p>
-                </div>
-                <div style="margin-top: auto;">
-                    <button class="btn btn-secondary" onclick="handleFreeWifi()">Free Wi-Fi</button>
-                    <button class="btn btn-primary" onclick="navigateTo('screen-login')">Paid Wi-Fi</button>
-                </div>
-            </div>
-        </div>
+<div class="shell">
 
-        <div id="screen-ad" class="screen">
-            <div class="ad-container">
-                <div class="timer-badge" id="ad-timer">5s</div>
-                <img src="wifi free-captive portal UI-11.png" alt="Advertisement Space" class="ad-banner" onerror="this.src='https://via.placeholder.com/412x892?text=Advertisement+Space'">
-            </div>
-        </div>
-
-        <div id="screen-login" class="screen">
-            <div class="navbar">
-                <div class="nav-left">
-                    <svg class="nav-logo" viewBox="0 0 326 376"><polygon points="163,0 326,94 326,282 163,376 0,282 0,94" fill="#ffe100"/></svg>
-                    <span class="nav-title">BTCL Hotspot Portal</span>
-                </div>
-            </div>
-            <div class="content">
-                <h2 style="margin-bottom: 8px; color: var(--bg-dark);">Sign In</h2>
-                <p class="subtitle" style="margin-bottom: 30px;">Enter your mobile number to purchase packages</p>
-                
-                <div class="input-group">
-                    <label for="phone">Mobile Number</label>
-                    <input type="tel" id="phone" class="input-field" placeholder="e.g. 01712345678" value="01712345678">
-                </div>
-                <button class="btn btn-primary" style="margin-top: auto;" onclick="navigateTo('screen-otp')">Send OTP</button>
-            </div>
-        </div>
-
-        <div id="screen-otp" class="screen">
-            <div class="navbar">
-                <div class="nav-left">
-                    <svg class="nav-logo" viewBox="0 0 326 376"><polygon points="163,0 326,94 326,282 163,376 0,282 0,94" fill="#ffe100"/></svg>
-                    <span class="nav-title">OTP Verification</span>
-                </div>
-            </div>
-            <div class="content">
-                <h2 style="margin-bottom: 8px; color: var(--bg-dark);">Verify Device</h2>
-                <p class="subtitle" style="margin-bottom: 30px;">We have sent an authentication code to your number.</p>
-                
-                <div class="input-group">
-                    <label for="otp">Give your OTP here</label>
-                    <input type="number" id="otp" class="input-field" placeholder="Four Digit Pin Code" value="1234">
-                </div>
-                <button class="btn btn-primary" style="margin-top: auto;" onclick="navigateTo('screen-dashboard')">Login</button>
-            </div>
-        </div>
-
-        <div id="screen-dashboard" class="screen">
-            <div class="navbar">
-                <div class="nav-left">
-                    <svg class="nav-logo" viewBox="0 0 326 376">
-                        <polygon points="163,0 326,94 326,282 163,376 0,282 0,94" fill="#ffe100"/>
-                        <path d="M65 145 L163 88 L261 145 L261 175 L163 118 L65 175 Z" fill="#00332c"/>
-                        <path d="M65 200 L163 143 L261 200 L261 230 L163 173 L65 230 Z" fill="#00332c"/>
-                    </svg>
-                    <span class="nav-title">BTCL Wifi Hotspot</span>
-                </div>
-                <div class="hamburger">
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                </div>
-            </div>
-            <div class="content" style="padding: 15px;">
-                
-                <div class="section-title">Packages</div>
-                
-                <div class="package-card" onclick="selectPackage('1 Hour', 2)">
-                    <div class="package-info">
-                        <h3>1 Hour</h3>
-                    </div>
-                    <div class="package-action-btn">2 Taka</div>
-                </div>
-
-                <div class="package-card" onclick="selectPackage('2 Hours', 3)">
-                    <div class="package-info">
-                        <h3>2 Hours</h3>
-                    </div>
-                    <div class="package-action-btn">3 Taka</div>
-                </div>
-
-                <div class="package-card" onclick="selectPackage('8 Hours', 8)">
-                    <div class="package-info">
-                        <h3>8 Hours</h3>
-                    </div>
-                    <div class="package-action-btn">8 Taka</div>
-                </div>
-
-                <div class="section-title">Your Subscription</div>
-                <div class="subscription-box" id="subscription-container">
-                    <p style="color: var(--text-muted); font-size: 0.9rem; text-align: center; padding: 10px 0;">No packages purchased yet.</p>
-                </div>
-            </div>
-        </div>
-
-        <div id="screen-bkash" class="screen" style="background-color: #f5f5f5;">
-            <div class="content" style="justify-content: center;">
-                <div class="bkash-container">
-                    <div class="bkash-logo">bKash</div>
-                    <div style="font-size: 0.9rem; margin-bottom: 20px; opacity: 0.9;">Merchant: BTCL Hotspot Billing</div>
-                    
-                    <div class="input-group" style="text-align: left;">
-                        <label style="color: white;">Enter 5 digit Wallet PIN</label>
-                        <input type="password" id="bkash-pin" class="input-field" placeholder="xxxx" style="text-align: center; letter-spacing: 5px; color: #333;" value="12345">
-                    </div>
-                    
-                    <div id="bkash-amount-label" style="font-weight: 600; margin-bottom: 15px;">Amount: 0 Taka</div>
-                    
-                    <button class="bkash-btn" onclick="processPayment()">Confirm Payment</button>
-                </div>
-                <button class="btn" style="background: transparent; color: #666; box-shadow: none; margin-top: 10px;" onclick="navigateTo('screen-dashboard')">Cancel</button>
-            </div>
-        </div>
-
-        <div id="screen-connected" class="screen">
-            <div class="content">
-                <div class="success-state">
-                    <div class="success-icon">✓</div>
-                    <h2 style="color: var(--bg-dark); font-weight: 700; margin-bottom: 8px;">You are connected!</h2>
-                    <p class="subtitle">Enjoy your secure high-speed internet access workspace.</p>
-                </div>
-               <!--  <button class="btn btn-primary" onclick="resetPortal()">Return to Home</button> -->
-            </div>
-        </div>
-
+  <!-- ============ CONFIGURATOR VIEW ============ -->
+  <div id="configurator-view">
+    <div class="hero">
+      <h1>Build a corporate WZaaS quote</h1>
+      <p>Choose the hardware, describe the site, add customer details, and generate a client-ready invoice — with one-time cost and monthly recurring cost calculated automatically.</p>
     </div>
 
-    <script>
-        let selectedPackageData = null;
+    <div class="layout">
+      <div>
 
-        function navigateTo(screenId) {
-            // Target all screen states inside core element
-            document.querySelectorAll('.screen').forEach(screen => {
-                screen.classList.remove('active');
-            });
-            document.getElementById(screenId).classList.add('active');
+        <!-- Hardware selection -->
+        <div class="card">
+          <p class="eyebrow">Step 1</p>
+          <h2>Hardware selection</h2>
+          <p class="card-desc">Pick a brand for each component. Prices are unit list prices used for costing.</p>
+
+          <div class="field">
+            <label>Indoor access point</label>
+            <div class="pill-group" id="pg-ap-indoor"></div>
+          </div>
+
+          <div class="field">
+            <label>Outdoor access point <span class="hint">optional — set quantity below</span></label>
+            <div class="pill-group" id="pg-ap-outdoor"></div>
+          </div>
+
+          <div class="field">
+            <label>Core router</label>
+            <div class="pill-group" id="pg-router"></div>
+          </div>
+        </div>
+
+        <!-- Site specs -->
+        <div class="card">
+          <p class="eyebrow">Step 2</p>
+          <h2>Site specifications</h2>
+          <p class="card-desc">Used to auto-size indoor access points, switches, and UPS units for the zone.</p>
+
+          <div class="row3">
+            <div class="field">
+              <label>Coverage area <span class="hint">sq ft</span></label>
+              <input type="number" id="in-area" min="0" step="50" value="4000">
+            </div>
+            <div class="field">
+              <label>Max concurrent users</label>
+              <input type="number" id="in-users" min="0" step="10" value="200">
+            </div>
+            <div class="field">
+              <label>Number of rooms / floors</label>
+              <input type="number" id="in-rooms" min="0" step="1" value="4">
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Outdoor AP quantity <span class="hint">manual — based on site survey</span></label>
+            <input type="number" id="in-outdoor-qty" min="0" step="1" value="0" style="max-width:160px;">
+          </div>
+
+          <div class="coverage-widget">
+            <div class="signal-bars" id="signal-bars">
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <div class="coverage-text">
+              <strong id="cov-summary">4 access points sized for this zone</strong>
+              <span id="cov-detail">Sized from coverage area, user load, and room count</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contract term -->
+        <div class="card">
+          <p class="eyebrow">Step 3</p>
+          <h2>Contract term</h2>
+          <p class="card-desc">Determines how the one-time equipment cost is amortized into the monthly bill.</p>
+          <div class="segmented" id="seg-term"></div>
+        </div>
+
+        <!-- Customer details -->
+        <div class="card">
+          <p class="eyebrow">Step 4</p>
+          <h2>Customer details</h2>
+          <p class="card-desc">Appears on the generated invoice.</p>
+
+          <div class="row2">
+            <div class="field">
+              <label>Company name</label>
+              <input type="text" id="cust-company" placeholder="e.g. Meridian Textiles Ltd.">
+            </div>
+            <div class="field">
+              <label>Contact person</label>
+              <input type="text" id="cust-contact" placeholder="e.g. Farhana Ahmed">
+            </div>
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label>Email</label>
+              <input type="email" id="cust-email" placeholder="name@company.com">
+            </div>
+            <div class="field">
+              <label>Phone</label>
+              <input type="tel" id="cust-phone" placeholder="+880 1XXX-XXXXXX">
+            </div>
+          </div>
+          <div class="field">
+            <label>Site / billing address</label>
+            <textarea id="cust-address" rows="2" placeholder="Site address for deployment"></textarea>
+          </div>
+          <div class="field">
+            <label>Prepared by <span class="hint">BTCL representative</span></label>
+            <input type="text" id="prep-by" placeholder="Your name">
+          </div>
+          <div class="error-text" id="form-error">Please fill in the company name and contact person before generating the invoice.</div>
+        </div>
+
+      </div>
+
+      <!-- ============ LIVE SUMMARY ============ -->
+      <div class="summary-panel">
+        <div class="summary-card">
+          <h2>Live quote summary</h2>
+
+          <div class="summary-line"><span class="label">Equipment cost <span class="hint" style="color:#7C8CA6;">bundled, not billed upfront</span></span><span class="val" id="sum-otc">৳0</span></div>
+          <div class="summary-line"><span class="label">Discount</span><span class="val" id="sum-discount">− ৳0</span></div>
+          <div class="summary-line"><span class="label">Bandwidth + maintenance</span><span class="val" id="sum-opex">৳0</span></div>
+
+          <div class="discount-row">
+            <label style="margin:0;color:#B7C3D6;font-size:12.5px;">Discount %</label>
+            <input type="number" id="in-discount" min="0" max="100" step="1" value="0" style="max-width:80px;">
+          </div>
+
+          <div class="toggle-row">
+            <span>Add 15% VAT to invoice</span>
+            <label class="switch">
+              <input type="checkbox" id="in-vat" checked>
+              <span class="track"></span><span class="thumb"></span>
+            </label>
+          </div>
+
+          <div class="summary-total">
+            <div>
+              <div class="label">Monthly bill — final quotation</div>
+            </div>
+            <div class="val" id="sum-grand-otc">৳0</div>
+          </div>
+          <div class="summary-sub" id="sum-mrc-note">for 60 months (5-yr term) · no upfront payment</div>
+
+          <button class="btn btn-primary" id="btn-generate">Generate invoice</button>
+          <button class="btn btn-ghost" id="btn-reset" style="margin-top:8px;">Reset configurator</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============ INVOICE VIEW ============ -->
+  <div id="invoice-view">
+    <div class="invoice-toolbar no-print">
+      <button class="btn btn-ghost" id="btn-back" style="width:auto;padding:10px 16px;">&larr; Back to configurator</button>
+      <div class="actions">
+        <button class="btn btn-secondary" id="btn-print">Print / Save as PDF</button>
+      </div>
+    </div>
+
+    <div class="invoice-sheet" id="invoice-sheet">
+      <div class="invoice-watermark"></div>
+
+      <div class="inv-head">
+        <div class="brand">
+          <div class="brand-mark">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M4 10C8.5 5 15.5 5 20 10" stroke="white" stroke-width="2" stroke-linecap="round"/>
+              <path d="M7.5 13.5C10.5 10.5 13.5 10.5 16.5 13.5" stroke="white" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="12" cy="18" r="1.6" fill="white"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <strong>WZaaS</strong>
+            <span>Wi-Fi Zone as a Service — Managed Deployment</span>
+          </div>
+        </div>
+        <div class="inv-meta">
+          <h3>Quotation / Proforma Invoice</h3>
+          <div class="inv-no" id="inv-number">WZaaS-00000000-0000</div>
+          <div id="inv-date">Date: —</div>
+          <div id="inv-validity">Valid until: —</div>
+        </div>
+      </div>
+
+      <div class="inv-parties">
+        <div>
+          <h4>Billed to</h4>
+          <p id="p-company">—</p>
+          <p id="p-contact">—</p>
+          <p id="p-email">—</p>
+          <p id="p-phone">—</p>
+        </div>
+        <div>
+          <h4>Deployment site</h4>
+          <p id="p-address">—</p>
+          <p id="p-specs">—</p>
+          <h4 style="margin-top:14px;">Prepared by</h4>
+          <p id="p-prepby">—</p>
+        </div>
+      </div>
+
+      <div class="inv-section-title"><span class="dot"></span>Equipment specification <span style="font-weight:400;color:var(--muted);text-transform:none;letter-spacing:0;font-size:11.5px;">(reference — bundled into the monthly bill)</span></div>
+      <table class="inv-table">
+        <thead>
+          <tr><th>Item</th><th>Unit</th><th class="num">Unit cost</th><th class="num">Qty</th><th class="num">Total</th></tr>
+        </thead>
+        <tbody id="tbl-otc"></tbody>
+      </table>
+
+      <div class="inv-section-title"><span class="dot"></span>Monthly recurring cost</div>
+      <table class="inv-table">
+        <thead>
+          <tr><th>Item</th><th>Unit</th><th class="num">Unit cost</th><th class="num">Qty</th><th class="num">Total</th></tr>
+        </thead>
+        <tbody id="tbl-mrc"></tbody>
+      </table>
+
+      <div class="inv-totals" id="inv-totals"></div>
+
+      <div class="inv-callout" id="inv-callout"></div>
+
+      <div class="inv-terms">
+        <strong>Terms.</strong> This is a fully managed, opex-only service — there is no upfront hardware payment. Equipment cost is amortized into the monthly bill over the selected contract term, starting from the service activation date; early termination settles the remaining unamortized equipment balance. Bandwidth is provisioned at 1 Mbps per concurrent user based on the declared site load. Maintenance covers routine upkeep of deployed hardware; consumables and force-majeure repairs are quoted separately. Prices exclude any BTRC or municipal levies not stated above.
+      </div>
+
+      <div class="inv-foot">
+        <span>Generated by WZaaS Quote Builder</span>
+        <span id="inv-foot-date">—</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ ADMIN VIEW ============ -->
+  <div id="admin-view">
+
+    <div class="admin-lock" id="admin-lock">
+      <div class="brand-mark" style="width:44px;height:44px;">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:22px;height:22px;">
+          <path d="M12 2L4 6v6c0 5 3.4 8.7 8 10 4.6-1.3 8-5 8-10V6l-8-4z" stroke="white" stroke-width="1.6" stroke-linejoin="round"/>
+          <circle cx="12" cy="11" r="2" fill="white"/>
+        </svg>
+      </div>
+      <h2>Admin access</h2>
+      <p>Enter the PIN to edit the AP, router, and contract term catalog.</p>
+      <input type="password" id="admin-pin-input" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="••••">
+      <div class="error-text" id="admin-pin-error">Incorrect PIN — try again.</div>
+      <button class="btn btn-primary" id="btn-admin-unlock" style="max-width:180px;margin:16px auto 0;">Unlock</button>
+    </div>
+
+    <div id="admin-panel" style="display:none;">
+      <div class="admin-header">
+        <div>
+          <p class="eyebrow" style="margin:0;">Catalog admin</p>
+          <h2 style="margin:2px 0 0;font-size:19px;">Edit hardware &amp; contract terms</h2>
+        </div>
+        <div class="actions">
+          <button class="btn btn-ghost" id="btn-admin-lock">Lock</button>
+          <button class="btn btn-secondary" id="btn-admin-close">Close admin</button>
+        </div>
+      </div>
+
+      <div class="admin-grid">
+        <div class="card" style="margin-bottom:0;">
+          <h2>Indoor access points</h2>
+          <p class="card-desc">Brand + unit price shown to the sales rep.</p>
+          <div id="cat-ap-indoor"></div>
+          <div class="cat-add">
+            <input type="text" class="cat-name" placeholder="Brand name" id="new-ap-indoor-name">
+            <input type="number" class="cat-price" placeholder="Price ৳" id="new-ap-indoor-price">
+            <button data-cat="apIndoor">+ Add</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:0;">
+          <h2>Outdoor access points</h2>
+          <p class="card-desc">Brand + unit price shown to the sales rep.</p>
+          <div id="cat-ap-outdoor"></div>
+          <div class="cat-add">
+            <input type="text" class="cat-name" placeholder="Brand name" id="new-ap-outdoor-name">
+            <input type="number" class="cat-price" placeholder="Price ৳" id="new-ap-outdoor-price">
+            <button data-cat="apOutdoor">+ Add</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Core routers</h2>
+          <p class="card-desc">Brand + unit price shown to the sales rep.</p>
+          <div id="cat-router"></div>
+          <div class="cat-add">
+            <input type="text" class="cat-name" placeholder="Model name" id="new-router-name">
+            <input type="number" class="cat-price" placeholder="Price ৳" id="new-router-price">
+            <button data-cat="router">+ Add</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Contract terms</h2>
+          <p class="card-desc">Years available in the term selector. Amortization uses whichever is selected.</p>
+          <div id="cat-terms"></div>
+          <div class="cat-add">
+            <input type="number" class="cat-years" placeholder="Years" id="new-term-years" style="flex:1;">
+            <button data-cat="terms">+ Add</button>
+          </div>
+        </div>
+      </div>
+
+      <p class="admin-note">Changes apply immediately to the configurator and are kept for this browser session only.</p>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+(function(){
+
+  // ---------- Catalog (source: WZaaS internal costing model) ----------
+  const AP_INDOOR = [
+    { name: 'Cambium', price: 26000 },
+    { name: 'Ruijie',  price: 13000 },
+    { name: 'Unifi',   price: 22000 },
+  ];
+  const AP_OUTDOOR = [
+    { name: 'Cambium', price: 32000 },
+    { name: 'Ruijie',  price: 26000 },
+    { name: 'Unifi',   price: 30000 },
+  ];
+  const ROUTERS = [
+    { name: 'Mikrotik 2116', price: 120000 },
+    { name: 'Mikrotik 2104', price: 60000 },
+  ];
+  const CONTRACT_TERMS = [3, 5, 7]; // years
+
+  const FIXED = {
+    switchUnit: 25000,
+    onlineUpsUnit: 44000,
+    upsUnit: 5500,
+    rackCableAccessories: 172930,
+    sfpAndPowerCables: 42900,
+    installation: 60000,
+    bandwidthRatePerMbps: 10,
+    maintenanceMonthly: 5000,
+  };
+  const VAT_RATE = 0.15;
+
+  // ---------- State ----------
+  const state = {
+    apIndoor: AP_INDOOR[1],   // Ruijie default
+    apOutdoor: AP_OUTDOOR[1], // Ruijie default
+    router: ROUTERS[0],
+    years: 3,
+    area: 4000,
+    users: 200,
+    rooms: 4,
+    outdoorQty: 0,
+    discountPct: 0,
+    vat: true,
+  };
+
+  const fmt = (n) => '৳' + Math.round(n).toLocaleString('en-US');
+  const fmt2 = (n) => '৳' + n.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+
+  // ---------- Build pill selectors ----------
+  function buildPills(containerId, items, stateKey){
+    const el = document.getElementById(containerId);
+    el.innerHTML = '';
+    items.forEach(item => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pill' + (state[stateKey].name === item.name ? ' active' : '');
+      btn.innerHTML = item.name + ' <span class="price">৳' + item.price.toLocaleString('en-US') + '</span>';
+      btn.addEventListener('click', () => {
+        state[stateKey] = item;
+        [...el.children].forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        recalc();
+      });
+      el.appendChild(btn);
+    });
+  }
+  buildPills('pg-ap-indoor', AP_INDOOR, 'apIndoor');
+  buildPills('pg-ap-outdoor', AP_OUTDOOR, 'apOutdoor');
+  buildPills('pg-router', ROUTERS, 'router');
+
+  // ---------- Contract term segmented control (rebuilt whenever admin edits CONTRACT_TERMS) ----------
+  const segTerm = document.getElementById('seg-term');
+  function buildSegTerm(){
+    segTerm.innerHTML = '';
+    CONTRACT_TERMS.forEach(years => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.dataset.years = years;
+      btn.textContent = years + (years === 1 ? ' year' : ' years');
+      if (state.years === years) btn.classList.add('active');
+      btn.addEventListener('click', () => {
+        state.years = years;
+        segTerm.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        recalc();
+      });
+      segTerm.appendChild(btn);
+    });
+  }
+  buildSegTerm();
+
+  // ---------- Inputs ----------
+  const inArea = document.getElementById('in-area');
+  const inUsers = document.getElementById('in-users');
+  const inRooms = document.getElementById('in-rooms');
+  const inOutdoorQty = document.getElementById('in-outdoor-qty');
+  const inDiscount = document.getElementById('in-discount');
+  const inVat = document.getElementById('in-vat');
+
+  [inArea, inUsers, inRooms, inOutdoorQty, inDiscount].forEach(el => {
+    el.addEventListener('input', () => {
+      state.area = parseFloat(inArea.value) || 0;
+      state.users = parseFloat(inUsers.value) || 0;
+      state.rooms = parseFloat(inRooms.value) || 0;
+      state.outdoorQty = parseFloat(inOutdoorQty.value) || 0;
+      state.discountPct = Math.min(100, Math.max(0, parseFloat(inDiscount.value) || 0));
+      recalc();
+    });
+  });
+  inVat.addEventListener('change', () => { state.vat = inVat.checked; recalc(); });
+
+  // ---------- Core costing logic (mirrors the WZaaS costing model, with the
+  // contract-year linkage fixed so amortization uses the SELECTED term) ----------
+  function computeQuote(){
+    const indoorApQty = Math.ceil(Math.max(state.area / 1500, state.users / 100, state.rooms || 0)) || 0;
+    const switchQty = Math.ceil(Math.max(indoorApQty / 4, state.rooms || 0)) + 1;
+    const upsQty = switchQty;
+    const outdoorApQty = Math.max(0, Math.round(state.outdoorQty));
+
+    const otcItems = [
+      { name:'Access Point — Indoor',        unit:'Taka/AP',     unitCost: state.apIndoor.price,  qty: indoorApQty },
+      { name:'Access Point — Outdoor',       unit:'Taka/AP',     unitCost: state.apOutdoor.price, qty: outdoorApQty },
+      { name:'Core Router',                  unit:'Taka/Router', unitCost: state.router.price,    qty: 1 },
+      { name:'Switch (PoE + SFP+)',          unit:'Taka/Switch', unitCost: FIXED.switchUnit,       qty: switchQty },
+      { name:'Online UPS',                   unit:'Taka/UPS',    unitCost: FIXED.onlineUpsUnit,    qty: 1 },
+      { name:'UPS (distribution)',           unit:'Taka/UPS',    unitCost: FIXED.upsUnit,          qty: upsQty },
+      { name:'Rack, cable & accessories',    unit:'Lot',         unitCost: FIXED.rackCableAccessories, qty: 1 },
+      { name:'SFP modules & power cables',   unit:'Lot',         unitCost: FIXED.sfpAndPowerCables,    qty: 1 },
+      { name:'Installation & commissioning', unit:'Lot',         unitCost: FIXED.installation,         qty: 1 },
+    ].map(it => ({...it, total: it.unitCost * it.qty}));
+
+    const otcSubtotal = otcItems.reduce((s,i) => s + i.total, 0);
+    const discountAmount = otcSubtotal * (state.discountPct / 100);
+    const otcAfterDiscount = otcSubtotal - discountAmount;
+
+    // FIX: amortization now uses the selected contract term (state.years),
+    // not a hardcoded value.
+    const amortizedMonthly = otcAfterDiscount / (state.years * 12);
+    const bandwidthMbps = Math.round(state.users);
+
+    const mrcItems = [
+      { name:'Bandwidth',                    unit:'Mbps',  unitCost: FIXED.bandwidthRatePerMbps, qty: bandwidthMbps },
+      { name:'Equipment & installation (amortized)', unit: state.years + '-yr term', unitCost: null, qty: null, totalOverride: amortizedMonthly },
+      { name:'Maintenance',                  unit:'Monthly', unitCost: FIXED.maintenanceMonthly, qty: 1 },
+    ].map(it => ({...it, total: it.totalOverride !== undefined ? it.totalOverride : it.unitCost * it.qty}));
+
+    const mrcSubtotal = mrcItems.reduce((s,i) => s + i.total, 0);
+    const opexOnly = mrcSubtotal - amortizedMonthly; // bandwidth + maintenance, excl. amortized equipment
+
+    // Equipment is never billed upfront — it's recovered entirely through the
+    // amortized line inside the monthly bill. VAT applies to the monthly bill only.
+    const mrcVat = state.vat ? mrcSubtotal * VAT_RATE : 0;
+
+    return {
+      indoorApQty, switchQty, upsQty, outdoorApQty,
+      otcItems, otcSubtotal, discountAmount, otcAfterDiscount,
+      mrcItems, mrcSubtotal, mrcVat, mrcGrand: mrcSubtotal + mrcVat,
+      amortizedMonthly, bandwidthMbps, opexOnly,
+    };
+  }
+
+  // ---------- Coverage signature widget ----------
+  function updateCoverageWidget(q){
+    const bars = document.querySelectorAll('#signal-bars span');
+    const level = Math.min(5, Math.max(1, Math.ceil(q.indoorApQty / 2)));
+    bars.forEach((b, i) => b.classList.toggle('on', i < level));
+    document.getElementById('cov-summary').textContent =
+      q.indoorApQty + ' indoor AP' + (q.indoorApQty === 1 ? '' : 's') + ' sized for this zone';
+    document.getElementById('cov-detail').textContent =
+      '+ ' + q.switchQty + ' switch' + (q.switchQty===1?'':'es') + ', ' + q.upsQty + ' distribution UPS' + (q.upsQty===1?'':'s') +
+      (q.outdoorApQty ? ', ' + q.outdoorApQty + ' outdoor AP' + (q.outdoorApQty===1?'':'s') : '');
+  }
+
+  // ---------- Live summary ----------
+  function recalc(){
+    const q = computeQuote();
+    updateCoverageWidget(q);
+
+    document.getElementById('sum-otc').textContent = fmt(q.otcSubtotal);
+    document.getElementById('sum-discount').textContent = '− ' + fmt(q.discountAmount);
+    document.getElementById('sum-opex').textContent = fmt2(q.opexOnly);
+    document.getElementById('sum-grand-otc').textContent = fmt2(q.mrcGrand);
+    document.getElementById('sum-mrc-note').textContent =
+      'for ' + (state.years*12) + ' months (' + state.years + '-yr term) · no upfront payment';
+
+    return q;
+  }
+
+  // ---------- Reset ----------
+  document.getElementById('btn-reset').addEventListener('click', () => {
+    inArea.value = 4000; inUsers.value = 200; inRooms.value = 4; inOutdoorQty.value = 0; inDiscount.value = 0;
+    inVat.checked = true;
+    state.area=4000; state.users=200; state.rooms=4; state.outdoorQty=0; state.discountPct=0; state.vat=true;
+    state.apIndoor = AP_INDOOR[Math.min(1, AP_INDOOR.length-1)] || AP_INDOOR[0];
+    state.apOutdoor = AP_OUTDOOR[Math.min(1, AP_OUTDOOR.length-1)] || AP_OUTDOOR[0];
+    state.router = ROUTERS[0];
+    state.years = CONTRACT_TERMS.includes(3) ? 3 : CONTRACT_TERMS[0];
+    buildPills('pg-ap-indoor', AP_INDOOR, 'apIndoor');
+    buildPills('pg-ap-outdoor', AP_OUTDOOR, 'apOutdoor');
+    buildPills('pg-router', ROUTERS, 'router');
+    buildSegTerm();
+    document.getElementById('cust-company').value = '';
+    document.getElementById('cust-contact').value = '';
+    document.getElementById('cust-email').value = '';
+    document.getElementById('cust-phone').value = '';
+    document.getElementById('cust-address').value = '';
+    document.getElementById('prep-by').value = '';
+    recalc();
+  });
+
+  // ---------- Invoice generation ----------
+  function invoiceNumber(){
+    const d = new Date();
+    const ymd = d.getFullYear().toString() + String(d.getMonth()+1).padStart(2,'0') + String(d.getDate()).padStart(2,'0');
+    const rand = Math.floor(1000 + Math.random()*9000);
+    return 'WZaaS-' + ymd + '-' + rand;
+  }
+  function formatDate(d){
+    return d.toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' });
+  }
+
+  document.getElementById('btn-generate').addEventListener('click', () => {
+    const company = document.getElementById('cust-company').value.trim();
+    const contact = document.getElementById('cust-contact').value.trim();
+    const errEl = document.getElementById('form-error');
+    if (!company || !contact){
+      errEl.classList.add('show');
+      document.getElementById('cust-company').scrollIntoView({behavior:'smooth', block:'center'});
+      return;
+    }
+    errEl.classList.remove('show');
+
+    const q = computeQuote();
+    const today = new Date();
+    const validUntil = new Date(today.getTime() + 15*24*60*60*1000);
+
+    document.getElementById('inv-number').textContent = invoiceNumber();
+    document.getElementById('inv-date').textContent = 'Date: ' + formatDate(today);
+    document.getElementById('inv-validity').textContent = 'Valid until: ' + formatDate(validUntil);
+    document.getElementById('inv-foot-date').textContent = 'Issued ' + formatDate(today);
+
+    document.getElementById('p-company').textContent = company;
+    document.getElementById('p-contact').textContent = contact || '—';
+    document.getElementById('p-email').textContent = document.getElementById('cust-email').value.trim() || '—';
+    document.getElementById('p-phone').textContent = document.getElementById('cust-phone').value.trim() || '—';
+    document.getElementById('p-address').textContent = document.getElementById('cust-address').value.trim() || '—';
+    document.getElementById('p-specs').textContent =
+      state.area + ' sq ft · ' + state.users + ' concurrent users · ' + state.rooms + ' rooms/floors';
+    document.getElementById('p-prepby').textContent = document.getElementById('prep-by').value.trim() || '—';
+
+    const otcRows = q.otcItems.filter(i => i.qty > 0 || i.total > 0).map(i => `
+      <tr>
+        <td>${i.name}</td>
+        <td>${i.unit}</td>
+        <td class="num">${i.unitCost !== null ? fmt(i.unitCost) : '—'}</td>
+        <td class="num">${i.qty}</td>
+        <td class="num">${fmt(i.total)}</td>
+      </tr>`).join('');
+    document.getElementById('tbl-otc').innerHTML = otcRows + `
+      <tr class="subtotal"><td colspan="4">Subtotal</td><td class="num">${fmt(q.otcSubtotal)}</td></tr>`;
+
+    const mrcRows = q.mrcItems.map(i => `
+      <tr>
+        <td>${i.name}</td>
+        <td>${i.unit}</td>
+        <td class="num">${i.unitCost !== null ? fmt(i.unitCost) : '—'}</td>
+        <td class="num">${i.qty !== null ? i.qty : '—'}</td>
+        <td class="num">${fmt2(i.total)}</td>
+      </tr>`).join('');
+    document.getElementById('tbl-mrc').innerHTML = mrcRows + `
+      <tr class="subtotal"><td colspan="4">Subtotal / month</td><td class="num">${fmt2(q.mrcSubtotal)}</td></tr>`;
+
+    document.getElementById('inv-totals').innerHTML = `
+      <div class="line"><span>Equipment cost <span style="color:var(--muted);">(reference only, not billed upfront)</span></span><span class="val">${fmt(q.otcSubtotal)}</span></div>
+      <div class="line"><span>Discount (${state.discountPct}%)</span><span class="val">− ${fmt(q.discountAmount)}</span></div>
+      <div class="line" style="margin-top:14px;"><span>Monthly bill</span><span class="val">${fmt2(q.mrcSubtotal)}</span></div>
+      ${state.vat ? `<div class="line"><span>VAT (15%)</span><span class="val">${fmt2(q.mrcVat)}</span></div>` : ''}
+      <div class="line grand"><span>Monthly bill — final quotation</span><span class="val">${fmt2(q.mrcGrand)}</span></div>
+    `;
+
+    document.getElementById('inv-callout').innerHTML =
+      `Contract term: <strong>${state.years} years</strong> — equipment cost of ${fmt(q.otcAfterDiscount)} is amortized into the monthly bill at ${fmt2(q.amortizedMonthly)}/month; there is no separate payment due at signing. Total contract value over the term: <strong>${fmt(q.mrcGrand * state.years * 12)}</strong> across ${state.years*12} monthly bills.`;
+
+    document.getElementById('configurator-view').style.display = 'none';
+    document.getElementById('invoice-view').style.display = 'block';
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+
+  document.getElementById('btn-back').addEventListener('click', () => {
+    document.getElementById('invoice-view').style.display = 'none';
+    document.getElementById('configurator-view').style.display = 'block';
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+
+  document.getElementById('btn-print').addEventListener('click', () => window.print());
+
+  // ================= Admin portal =================
+  const ADMIN_PIN = '7337';
+  let adminUnlocked = false;
+
+  const adminView = document.getElementById('admin-view');
+  const adminLock = document.getElementById('admin-lock');
+  const adminPanel = document.getElementById('admin-panel');
+  const configuratorView = document.getElementById('configurator-view');
+  const invoiceView = document.getElementById('invoice-view');
+  const pinInput = document.getElementById('admin-pin-input');
+  const pinError = document.getElementById('admin-pin-error');
+
+  const CATEGORIES = {
+    apIndoor:  { list: AP_INDOOR,  type: 'brand', containerId: 'cat-ap-indoor'  },
+    apOutdoor: { list: AP_OUTDOOR, type: 'brand', containerId: 'cat-ap-outdoor' },
+    router:    { list: ROUTERS,    type: 'brand', containerId: 'cat-router'     },
+    terms:     { list: CONTRACT_TERMS, type: 'terms', containerId: 'cat-terms' },
+  };
+
+  function afterCatalogChange(key){
+    if (key === 'apIndoor' && !AP_INDOOR.includes(state.apIndoor)) state.apIndoor = AP_INDOOR[0];
+    if (key === 'apOutdoor' && !AP_OUTDOOR.includes(state.apOutdoor)) state.apOutdoor = AP_OUTDOOR[0];
+    if (key === 'router' && !ROUTERS.includes(state.router)) state.router = ROUTERS[0];
+    if (key === 'terms' && !CONTRACT_TERMS.includes(state.years)) state.years = CONTRACT_TERMS[0];
+
+    buildPills('pg-ap-indoor', AP_INDOOR, 'apIndoor');
+    buildPills('pg-ap-outdoor', AP_OUTDOOR, 'apOutdoor');
+    buildPills('pg-router', ROUTERS, 'router');
+    buildSegTerm();
+    renderAllCategories();
+    recalc();
+  }
+
+  function renderCategory(key){
+    const cfg = CATEGORIES[key];
+    const el = document.getElementById(cfg.containerId);
+    if (cfg.list.length === 0){
+      el.innerHTML = '<p class="cat-empty">No items yet — add one below.</p>';
+      return;
+    }
+    el.innerHTML = '';
+    cfg.list.forEach((item, idx) => {
+      const row = document.createElement('div');
+      row.className = 'cat-row';
+      if (cfg.type === 'terms'){
+        row.innerHTML =
+          '<input type="number" class="cat-years" min="1" step="1" value="' + item + '">' +
+          '<span style="color:var(--muted);font-size:12.5px;flex:1;">years</span>' +
+          '<button class="cat-del" title="Remove">&times;</button>';
+      } else {
+        row.innerHTML =
+          '<input type="text" class="cat-name" value="' + item.name.replace(/"/g,'&quot;') + '">' +
+          '<input type="number" class="cat-price" min="0" step="500" value="' + item.price + '">' +
+          '<button class="cat-del" title="Remove">&times;</button>';
+      }
+      el.appendChild(row);
+
+      if (cfg.type === 'terms'){
+        const yearsInp = row.querySelector('.cat-years');
+        yearsInp.addEventListener('change', () => {
+          const val = parseInt(yearsInp.value, 10);
+          if (!val || val < 1){ yearsInp.value = item; return; }
+          if (cfg.list.includes(val) && val !== item){ yearsInp.value = item; return; }
+          cfg.list[idx] = val;
+          cfg.list.sort((a,b) => a - b);
+          afterCatalogChange(key);
+        });
+      } else {
+        const nameInp = row.querySelector('.cat-name');
+        const priceInp = row.querySelector('.cat-price');
+        nameInp.addEventListener('change', () => {
+          const val = nameInp.value.trim();
+          if (!val){ nameInp.value = item.name; return; }
+          item.name = val;
+          afterCatalogChange(key);
+        });
+        priceInp.addEventListener('change', () => {
+          const val = parseFloat(priceInp.value);
+          if (isNaN(val) || val < 0){ priceInp.value = item.price; return; }
+          item.price = val;
+          afterCatalogChange(key);
+        });
+      }
+
+      row.querySelector('.cat-del').addEventListener('click', () => {
+        if (cfg.list.length <= 1){
+          alert('Keep at least one item in this category.');
+          return;
         }
+        cfg.list.splice(idx, 1);
+        afterCatalogChange(key);
+      });
+    });
+  }
 
-        // Logic sequence for path 1: Free Connection Ad timer
-        function handleFreeWifi() {
-            navigateTo('screen-ad');
-            let timeLeft = 5;
-            const timerElement = document.getElementById('ad-timer');
-            
-            const countdown = setInterval(() => {
-                timeLeft--;
-                timerElement.innerText = timeLeft + 's';
-                if (timeLeft <= 0) {
-                    clearInterval(countdown);
-                    navigateTo('screen-connected');
-                    // Reset text timer indicator placeholder for eventual re-runs
-                    timerElement.innerText = '5s';
-                }
-            }, 1000);
-        }
+  function renderAllCategories(){
+    Object.keys(CATEGORIES).forEach(renderCategory);
+  }
 
-        // Logic sequence for path 2: Dynamic Subscription Package triggers
-        function selectPackage(name, price) {
-            selectedPackageData = { name, price };
-            document.getElementById('bkash-amount-label').innerText = `Amount: ${price} Taka`;
-            navigateTo('screen-bkash');
-        }
+  // Add-item controls
+  document.querySelectorAll('.cat-add button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.cat;
+      const cfg = CATEGORIES[key];
+      if (cfg.type === 'terms'){
+        const inp = document.getElementById('new-term-years');
+        const val = parseInt(inp.value, 10);
+        if (!val || val < 1) { inp.focus(); return; }
+        if (cfg.list.includes(val)) { inp.value = ''; inp.focus(); return; }
+        cfg.list.push(val);
+        cfg.list.sort((a,b) => a - b);
+        inp.value = '';
+      } else {
+        const prefix = key === 'apIndoor' ? 'new-ap-indoor' : key === 'apOutdoor' ? 'new-ap-outdoor' : 'new-router';
+        const nameInp = document.getElementById(prefix + '-name');
+        const priceInp = document.getElementById(prefix + '-price');
+        const name = nameInp.value.trim();
+        const price = parseFloat(priceInp.value);
+        if (!name || isNaN(price) || price < 0) return;
+        cfg.list.push({ name, price });
+        nameInp.value = ''; priceInp.value = '';
+      }
+      afterCatalogChange(key);
+    });
+  });
+  // Enter-to-add convenience on the add-item inputs
+  document.querySelectorAll('.cat-add input').forEach(inp => {
+    inp.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') inp.closest('.cat-add').querySelector('button').click();
+    });
+  });
 
-        function processPayment() {
-            if(!selectedPackageData) return;
+  function openAdmin(){
+    configuratorView.style.display = 'none';
+    invoiceView.style.display = 'none';
+    adminView.style.display = 'block';
+    if (adminUnlocked){
+      adminLock.style.display = 'none';
+      adminPanel.style.display = 'block';
+      renderAllCategories();
+    } else {
+      adminLock.style.display = 'block';
+      adminPanel.style.display = 'none';
+      pinInput.value = '';
+      pinError.classList.remove('show');
+      setTimeout(() => pinInput.focus(), 50);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
 
-            const container = document.getElementById('subscription-container');
-            
-            // Build requested element object based closely on sample mockup UI rules safely
-            container.innerHTML = `
-                <div class="sub-card">
-                    <div class="sub-details">
-                        <h4>${selectedPackageData.name} | ${selectedPackageData.price} Taka</h4>
-                        <p>Details Active</p>
-                    </div>
-                    <button class="sub-action-btn" id="connect-pkg-btn" onclick="navigateTo('screen-connected')">Connect</button>
-                </div>
-            `;
-            
-            navigateTo('screen-dashboard');
-        }
+  function tryUnlock(){
+    if (pinInput.value === ADMIN_PIN){
+      adminUnlocked = true;
+      pinError.classList.remove('show');
+      adminLock.style.display = 'none';
+      adminPanel.style.display = 'block';
+      renderAllCategories();
+    } else {
+      pinError.classList.add('show');
+      adminLock.classList.add('shake');
+      setTimeout(() => adminLock.classList.remove('shake'), 400);
+      pinInput.value = '';
+      pinInput.focus();
+    }
+  }
 
-        function resetPortal() {
-            // Clean active cache configuration arrays back to dynamic baseline
-            selectedPackageData = null;
-            document.getElementById('subscription-container').innerHTML = `
-                <p style="color: var(--text-muted); font-size: 0.9rem; text-align: center; padding: 10px 0;">No packages purchased yet.</p>
-            `;
-            navigateTo('screen-welcome');
-        }
-    </script>
+  document.getElementById('btn-admin-open').addEventListener('click', openAdmin);
+  document.getElementById('btn-admin-unlock').addEventListener('click', tryUnlock);
+  pinInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') tryUnlock(); });
+
+  document.getElementById('btn-admin-lock').addEventListener('click', () => {
+    adminUnlocked = false;
+    adminPanel.style.display = 'none';
+    adminLock.style.display = 'block';
+    pinInput.value = '';
+    pinError.classList.remove('show');
+    setTimeout(() => pinInput.focus(), 50);
+  });
+
+  document.getElementById('btn-admin-close').addEventListener('click', () => {
+    adminView.style.display = 'none';
+    configuratorView.style.display = 'block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  recalc();
+})();
+</script>
+
 </body>
 </html>
